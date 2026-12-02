@@ -56,6 +56,8 @@ each number comes from, the values used to check it and the 32 pitfalls found on
   data never enters `main`.
 - `app/`: plain HTML, CSS and JavaScript. No framework, no build step, no dependency, no tracking. The charts
   are hand-written SVG.
+- `android/`: an 18 KB APK that opens the published app in a WebView. One permission (internet), no code of
+  the app inside: see [`android/README.md`](android/README.md).
 - `tests/`: the sentences, the risk math and the pipeline's decisions.
 
 ## Run it

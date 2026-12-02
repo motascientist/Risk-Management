@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sem conexão</title>
+<style>
+  /* The app's own palette, without its font: this page ships inside the APK and must not need the network. */
+  :root { color-scheme: light dark; --bg: #f3f4f7; --ink: #0d1016; --ink-2: #505867; --brand: #4654e8; --on-brand: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0c10; --ink: #f1f3f7; --ink-2: #a6aebc; --brand: #8490ff; --on-brand: #0a0c10; } }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: grid; place-items: center; padding: 32px; background: var(--bg); color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { display: grid; gap: 14px; justify-items: start; max-width: 340px; }
+  svg { width: 52px; height: 52px; margin-bottom: 10px; }
+  h1 { font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+  p { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  button { margin-top: 10px; padding: 14px 22px; border: 0; border-radius: 14px; background: var(--brand); color: var(--on-brand);
+           font: inherit; font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#4654e8"/><path d="M7 20l5-6 4 3.5 6.5-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="9.5" r="1.9" fill="#fff"/></svg>
+  <h1>Sem conexão</h1>
+  <p>Os preços e os balanços vêm da internet. A sua carteira continua salva neste aparelho.</p>
+  <button type="button" onclick="location.replace('https://motascientist.github.io/Risk-Management/')">Tentar de novo</button>
+</main>
+</body>
+</html>

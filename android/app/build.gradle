@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key never goes into the repository: it comes from environment variables (see README.md).
+def keystore = System.getenv('RM_KEYSTORE')
+
+android {
+    namespace 'app.riskmanagement'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.riskmanagement'
+        minSdk 27
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('RM_KEYSTORE_PASSWORD')
+                keyAlias 'riskmanagement'
+                keyPassword System.getenv('RM_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { checkReleaseBuilds false }
+}
