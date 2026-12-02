@@ -4,3 +4,5 @@ __pycache__/
 app/data/
 app/data.new/
 app/data.old/
+# machine-specific: the scheduled task of the machine that publishes
+local/

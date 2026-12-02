@@ -83,7 +83,11 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     dry = "--dry-run" in sys.argv
     if "--build" in sys.argv:
-        r = subprocess.run([sys.executable, str(ROOT / "pipeline" / "build_data.py")], creationflags=NO_WINDOW)
+        # The build's output is captured and printed here: a child started without a console does not inherit
+        # a redirected stdout, and the log of an unattended run would lose the lines that say which source failed.
+        r = subprocess.run([sys.executable, "-u", str(ROOT / "pipeline" / "build_data.py")], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+        print((r.stdout + r.stderr).strip())
         if r.returncode:
             sys.exit("Build failed: nothing published, the site stays as it was.")
 
