@@ -8,9 +8,16 @@ The data never enters the main branch: it changes every session and would add me
 gh-pages holds a single commit, replaced on each publish. Nothing is pushed unless the data check passes,
 and the check compares the build with what is online, so a bad day at a source leaves the site as it was.
 
-Credentials are whatever git already uses for the remote; this script holds none. Standard library only.
+Credentials: by default, whatever git already uses for the remote. For an unattended run a token can be given
+without ever being written here: GITHUB_TOKEN in the environment, or RM_ENV pointing to a .env file that holds
+the variable named by RM_TOKEN_VAR (default GITHUB_TOKEN). The token is handed to git through its environment,
+for the push only; it is not placed on a command line, stored in a remote URL or printed.
+
+Standard library only.
 """
+import base64
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,15 +31,45 @@ BRANCH = "gh-pages"
 # A generated commit is not anyone's work: it carries a neutral author, so a daily publish does not paint
 # the owner's contribution graph.
 AUTHOR = ["-c", "user.name=publish.py", "-c", "user.email=publish@localhost"]
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)      # Windows: a scheduled run must not flash a console
 
 sys.path.insert(0, str(ROOT / "pipeline"))
 import check_data  # noqa: E402
 
 
-def git(*args, cwd=ROOT, check=True):
-    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if check and r.returncode:
-        sys.exit(f"git {' '.join(args[:2])} failed:\n{(r.stdout + r.stderr).strip()}")
+def token():
+    """The GitHub token for the push, when one was given (see the module docstring); None otherwise."""
+    if os.environ.get("GITHUB_TOKEN"):
+        return os.environ["GITHUB_TOKEN"]
+    env_file = os.environ.get("RM_ENV")
+    if not env_file:
+        return None
+    name = os.environ.get("RM_TOKEN_VAR", "GITHUB_TOKEN")
+    with open(env_file, encoding="utf-8", errors="ignore") as fh:
+        for line in fh:
+            if line.startswith(name + "="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    sys.exit(f"{name} is not in the file RM_ENV points to")
+
+
+def push_env(secret):
+    """git's environment for an authorized push: the token as a basic-auth header, and no credential helper,
+    so a manager holding another account on the machine does not answer in its place."""
+    header = base64.b64encode(f"x-access-token:{secret}".encode()).decode()
+    return dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_CONFIG_COUNT="3",
+                GIT_CONFIG_KEY_0="credential.helper", GIT_CONFIG_VALUE_0="",
+                GIT_CONFIG_KEY_1="core.askPass", GIT_CONFIG_VALUE_1="",
+                GIT_CONFIG_KEY_2="http.extraheader", GIT_CONFIG_VALUE_2=f"AUTHORIZATION: basic {header}")
+
+
+def git(*args, cwd=ROOT, env=None, hide=()):
+    r = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", creationflags=NO_WINDOW)
+    if r.returncode:
+        out = (r.stdout + r.stderr).strip()
+        for secret in hide:
+            out = out.replace(secret, "***")
+        sys.exit(f"git {' '.join(args[:2])} failed:\n{out}")
     return r.stdout.strip()
 
 
@@ -46,7 +83,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     dry = "--dry-run" in sys.argv
     if "--build" in sys.argv:
-        r = subprocess.run([sys.executable, str(ROOT / "pipeline" / "build_data.py")])
+        r = subprocess.run([sys.executable, str(ROOT / "pipeline" / "build_data.py")], creationflags=NO_WINDOW)
         if r.returncode:
             sys.exit("Build failed: nothing published, the site stays as it was.")
 
@@ -77,7 +114,10 @@ def main():
         if dry:
             print(f"Dry run: {files} files ready ({message}); not pushed.")
             return
-        git("push", "--force", remote, f"HEAD:refs/heads/{BRANCH}", cwd=out)
+        secret = token()
+        env = push_env(secret) if secret else None
+        hide = (secret, env["GIT_CONFIG_VALUE_2"].split()[-1]) if secret else ()
+        git("push", "--force", remote, f"HEAD:refs/heads/{BRANCH}", cwd=out, env=env, hide=hide)
     print(f"Published {files} files to {BRANCH}: {site or remote}")
 
 

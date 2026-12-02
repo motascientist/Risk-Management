@@ -79,6 +79,9 @@ python tests/test_pipeline.py        # 52 pipeline checks
 python pipeline/publish.py --build   # build, check, publish
 ```
 
+For an unattended run the publisher takes a token from `GITHUB_TOKEN`, or from the variable `RM_TOKEN_VAR`
+inside the `.env` file `RM_ENV` points to. It reaches git through the environment, for the push only.
+
 ## Limits
 
 - Returns are price-only. Prices are adjusted for splits, bonuses and groupings; dividends are not reinvested.
