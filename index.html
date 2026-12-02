@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Risk Management · Ações, FIIs e ETFs da B3</title>
+<meta name="description" content="Valuation e risco de ações, FIIs e ETFs da B3, calculados com dados públicos da CVM, B3, Banco Central e Tesouro Nacional.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Risk Management · Ações, FIIs e ETFs da B3">
+<meta property="og:description" content="Preço justo, risco e carteira, calculados com dados públicos da CVM, B3, Banco Central e Tesouro Nacional.">
+<meta property="og:url" content="https://motascientist.github.io/Risk-Management/">
+<meta property="og:image" content="https://motascientist.github.io/Risk-Management/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Theme before first paint, so a dark-mode user never sees a white flash
+  try { var t = (JSON.parse(localStorage.getItem('rm.v2')) || {}).prefs; if (t && t.theme && t.theme !== 'auto') document.documentElement.dataset.theme = t.theme; } catch (e) {}
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Navegação">
+    <a class="brand" href="#/">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9"/><path d="M7 20l5-6 4 3.5 6.5-8"/><circle cx="22.5" cy="9.5" r="1.9"/></svg>
+      <span>Risk Management</span>
+    </a>
+    <nav id="rail-nav"></nav>
+    <p class="rail-foot" id="rail-foot"></p>
+  </aside>
+  <div class="stage">
+    <main id="view" tabindex="-1"></main>
+    <footer class="legal">
+      <p>Modelos com premissas fixas, calculados sobre dados públicos da CVM, B3, Banco Central e Tesouro Nacional. Não constitui recomendação de investimento.</p>
+      <p id="sources"></p>
+    </footer>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Principal"></nav>
+<div id="cta-root"></div>
+<div id="overlay-root"></div>
+
+<script src="js/story.js"></script>
+<script src="js/math.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/views.js"></script>
+<script src="js/views-detail.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
